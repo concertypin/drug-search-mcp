@@ -486,16 +486,15 @@ function isOrdered(node: ElementNode): boolean {
 // ── Fast HTML table parser (for CDATA table content) ─────────────────────────
 
 function stripTags(s: string): string {
-    // First decode entities, then strip tags
-    const decoded = decodeEntities(s);
-    return decoded
+    // Strip tags before decoding entities. MFDS escapes comparison signs in the
+    // text, so decoding first turns "&lt; 15" into the start of a fake tag.
+    const stripped = s
         .replace(/<\/(p|div|br)\s*>/gi, " ")
         .replace(/<br\s*\/?>/gi, " ")
         .replace(/<sup[^>]*>([^<]*)<\/sup>/gi, "^$1") // superscript: <sup>2</sup> → ^2
         .replace(/<sub[^>]*>([^<]*)<\/sub>/gi, "_$1") // subscript: <sub>2</sub> → _2
-        .replace(/<[^>]*>/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
+        .replace(/<[^>]*>/g, "");
+    return decodeEntities(stripped).replace(/\s+/g, " ").trim();
 }
 
 function parseHtmlTable(html: string, opts: Options): string {

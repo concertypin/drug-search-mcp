@@ -28,4 +28,17 @@ describe("xmlToMarkdown", () => {
         expect(markdown).toContain("환자연령");
         expect(markdown).toContain("권장초기용량");
     });
+
+    it("should keep escaped comparison signs in table cells", () => {
+        // Rows of the renal dosing table in the Baraclude permit (200605262)
+        const markdown = xmlToMarkdown(
+            '<DOC><PARAGRAPH tagName="table"><![CDATA[<tbody>' +
+                "<tr><td><p>크레아티닌 청소율(mL/min)</p></td><td><p>엔테카비르 용량</p></td></tr>" +
+                "<tr><td><p>30 - &lt;50</p></td><td><p>1일1회 0.25 mg <sup>a</sup></p></td></tr>" +
+                "<tr><td><p>&lt;10, 혈액투석</p></td><td><p>1일1회 0.05 mg</p></td></tr>" +
+                "</tbody>]]></PARAGRAPH></DOC>"
+        );
+        expect(markdown).toContain("| 30 - <50 | 1일1회 0.25 mg ^a |");
+        expect(markdown).toContain("| <10, 혈액투석 | 1일1회 0.05 mg |");
+    });
 });
